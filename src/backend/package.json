@@ -1,5 +1,5 @@
 {
-  "name": "uniserve-backend",
+  "name": "campusflow-backend",
   "version": "1.0.0",
   "description": "Campus Resource Booking System - Backend API",
   "main": "server.js",
@@ -15,7 +15,7 @@
     "resource-management",
     "campus"
   ],
-  "author": "UniServe Development Team",
+  "author": "CampusFlow Development Team",
   "license": "MIT",
   "dependencies": {
     "express": "^4.18.2",

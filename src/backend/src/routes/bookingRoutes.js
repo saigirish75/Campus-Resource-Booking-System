@@ -12,6 +12,7 @@ const { validate } = require('../middleware/validator');
 // Validation rules
 const createBookingValidation = [
   body('resource_id').isMongoId().withMessage('Valid resource ID is required'),
+  body('hold_id').isMongoId().withMessage('Valid hold ID is required'),
   body('start_time').isISO8601().withMessage('Valid start time is required'),
   body('end_time').isISO8601().withMessage('Valid end time is required'),
   body('purpose').trim().notEmpty().withMessage('Purpose is required'),
@@ -31,15 +32,31 @@ const checkInValidation = [
   validate
 ];
 
+const holdValidation = [
+  body('resource_id').isMongoId().withMessage('Valid resource ID is required'),
+  body('start_time').isISO8601().withMessage('Valid start time is required'),
+  body('end_time').isISO8601().withMessage('Valid end time is required'),
+  validate
+];
+
+const releaseHoldValidation = [
+  param('id').isMongoId().withMessage('Valid hold ID is required'),
+  validate
+];
+
 // Routes
 router.get('/available', authenticate, searchAvailableValidation, bookingController.searchAvailable);
 router.get('/', authenticate, bookingController.getBookings);
 router.get('/:id', authenticate, bookingController.getBooking);
-router.post('/', authenticate, createBookingValidation, bookingController.createBooking);
+router.post('/', authenticate, authorize('student', 'faculty'), createBookingValidation, bookingController.createBooking);
+
+// Temporary booking hold (soft lock)
+router.post('/hold', authenticate, authorize('student', 'faculty'), holdValidation, bookingController.acquireBookingHold);
+router.delete('/hold/:id', authenticate, authorize('student', 'faculty'), releaseHoldValidation, bookingController.releaseBookingHold);
 
 // QR Check-in and Check-out
-router.post('/:id/checkin', authenticate, checkInValidation, bookingController.checkInBooking);
-router.post('/:id/checkout', authenticate, bookingController.checkOutBooking);
+router.post('/:id/checkin', authenticate, authorize('student', 'faculty'), checkInValidation, bookingController.checkInBooking);
+router.post('/:id/checkout', authenticate, authorize('student', 'faculty'), bookingController.checkOutBooking);
 
 // Coordinator and Admin routes
 router.put('/:id/approve', authenticate, authorize('coordinator', 'admin'), bookingController.approveBooking);

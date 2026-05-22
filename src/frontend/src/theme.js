@@ -4,37 +4,37 @@ export const getTheme = (mode) => createTheme({
   palette: {
     mode,
     primary: {
-      main: mode === 'dark' ? '#10b981' : '#059669',
-      light: mode === 'dark' ? '#34d399' : '#10b981',
-      dark: mode === 'dark' ? '#059669' : '#047857',
+      main: '#7ec8ff',
+      light: '#a8dbff',
+      dark: '#4da4e8',
     },
     secondary: {
-      main: mode === 'dark' ? '#8b5cf6' : '#7c3aed',
-      light: mode === 'dark' ? '#a78bfa' : '#8b5cf6',
-      dark: mode === 'dark' ? '#7c3aed' : '#6d28d9',
+      main: '#57f0d1',
+      light: '#88ffe6',
+      dark: '#24bfa4',
     },
     background: {
-      default: mode === 'dark' ? '#050505' : '#f8fafc',
-      paper: mode === 'dark' ? '#111111' : '#ffffff',
-      glass: mode === 'dark' ? 'rgba(10, 10, 10, 0.7)' : 'rgba(255, 255, 255, 0.7)',
+      default: '#04070d',
+      paper: '#0a1220',
+      glass: 'rgba(8, 14, 24, 0.72)',
     },
     text: {
-      primary: mode === 'dark' ? '#f1f5f9' : '#0f172a',
-      secondary: mode === 'dark' ? '#cbd5e1' : '#475569',
+      primary: '#e8f2ff',
+      secondary: '#a7bbd6',
     },
     error: {
-      main: mode === 'dark' ? '#f87171' : '#ef4444',
+      main: '#ff7f8d',
     },
     warning: {
-      main: mode === 'dark' ? '#fbbf24' : '#f59e0b',
+      main: '#ffd36e',
     },
     success: {
-      main: mode === 'dark' ? '#34d399' : '#10b981',
+      main: '#6af3be',
     },
     info: {
-      main: mode === 'dark' ? '#60a5fa' : '#3b82f6',
+      main: '#78bcff',
     },
-    divider: mode === 'dark' ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.12)',
+    divider: 'rgba(156, 197, 244, 0.18)',
   },
   typography: {
     fontFamily: [
@@ -97,16 +97,10 @@ export const getTheme = (mode) => createTheme({
       styleOverrides: {
         root: {
           backgroundImage: 'none',
-          backgroundColor: mode === 'dark' 
-            ? 'rgba(30, 41, 59, 0.4)' 
-            : 'rgba(255, 255, 255, 0.4)',
-          backdropFilter: 'blur(24px) saturate(200%)',
-          border: mode === 'dark' 
-            ? '1px solid rgba(255, 255, 255, 0.05)' 
-            : '1px solid rgba(255, 255, 255, 0.5)',
-          boxShadow: mode === 'dark'
-            ? '0 8px 32px rgba(0, 0, 0, 0.2)'
-            : '0 8px 32px rgba(15, 23, 42, 0.05)',
+          backgroundColor: 'rgba(10, 18, 32, 0.68)',
+          backdropFilter: 'blur(20px) saturate(160%)',
+          border: '1px solid transparent',
+          boxShadow: '0 18px 44px rgba(0, 0, 0, 0.24)',
         },
       },
     },
@@ -114,17 +108,11 @@ export const getTheme = (mode) => createTheme({
       styleOverrides: {
         root: {
           backgroundImage: 'none',
-          backgroundColor: mode === 'dark' 
-            ? 'rgba(30, 41, 59, 0.3)' 
-            : 'rgba(255, 255, 255, 0.3)',
-          backdropFilter: 'blur(30px) saturate(200%)',
-          border: mode === 'dark' 
-            ? '1px solid rgba(255, 255, 255, 0.08)' 
-            : '1px solid rgba(255, 255, 255, 0.5)',
+          backgroundColor: 'rgba(8, 14, 24, 0.66)',
+          backdropFilter: 'blur(18px) saturate(150%)',
+          border: '1px solid transparent',
           borderRadius: 24,
-          boxShadow: mode === 'dark'
-            ? '0 12px 40px rgba(0, 0, 0, 0.3)'
-            : '0 12px 40px rgba(15, 23, 42, 0.06)',
+          boxShadow: '0 20px 48px rgba(0, 0, 0, 0.24)',
         },
       },
     },
@@ -132,15 +120,11 @@ export const getTheme = (mode) => createTheme({
       styleOverrides: {
         root: {
           backgroundImage: 'none',
-          backgroundColor: mode === 'dark' 
-            ? 'rgba(15, 23, 42, 0.6)' 
-            : 'rgba(255, 255, 255, 0.6)',
-          backdropFilter: 'blur(16px) saturate(180%)',
-          borderBottom: mode === 'dark' 
-            ? '1px solid rgba(255, 255, 255, 0.08)' 
-            : '1px solid rgba(0, 0, 0, 0.08)',
+          backgroundColor: 'transparent',
+          backdropFilter: 'none',
+          borderBottom: 'none',
           boxShadow: 'none',
-          color: mode === 'dark' ? '#f1f5f9' : '#0f172a',
+          color: '#e8f2ff',
         },
       },
     },
@@ -148,14 +132,11 @@ export const getTheme = (mode) => createTheme({
       styleOverrides: {
         root: {
           '& .MuiOutlinedInput-root': {
-            backgroundColor: mode === 'dark' 
-              ? 'rgba(15, 23, 42, 0.5)' 
-              : 'rgba(255, 255, 255, 0.5)',
+            backgroundColor: 'rgba(8, 14, 24, 0.62)',
             backdropFilter: 'blur(10px)',
+            borderRadius: 12,
             '&:hover': {
-              backgroundColor: mode === 'dark' 
-                ? 'rgba(15, 23, 42, 0.7)' 
-                : 'rgba(255, 255, 255, 0.7)',
+              backgroundColor: 'rgba(10, 18, 30, 0.72)',
             },
           },
         },

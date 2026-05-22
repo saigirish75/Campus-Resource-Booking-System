@@ -1,12 +1,12 @@
-# UniServe
+# CampusFlow
 
-UniServe is a campus resource booking platform for managing classrooms, laboratories, seminar spaces, and other shared facilities without the usual spreadsheet chaos. It gives students and faculty a simple booking flow, gives coordinators approval and resource-management tools, and gives admins a centralized view of what is being used, when, and by whom.
+CampusFlow is a campus resource booking platform for managing classrooms, laboratories, seminar spaces, and other shared facilities without the usual spreadsheet chaos. It gives students and faculty a simple booking flow, gives coordinators approval and resource-management tools, and gives admins a centralized view of what is being used, when, and by whom.
 
 ## Why this exists
 
-Campus bookings usually break down in the same few places: people book the same room twice, approvals live in chat threads, resource lists go stale, and nobody has a clear picture of utilization. UniServe fixes that with one system for discovery, booking, approvals, QR-based check-in, and reporting.
+Campus bookings usually break down in the same few places: people book the same room twice, approvals live in chat threads, resource lists go stale, and nobody has a clear picture of utilization. CampusFlow fixes that with one system for discovery, booking, approvals, QR-based check-in, and reporting.
 
-## What UniServe does
+## What CampusFlow does
 
 - Shows live campus resources with search and filtering.
 - Prevents conflicting bookings before they are submitted.
@@ -53,7 +53,7 @@ Campus bookings usually break down in the same few places: people book the same 
 ## Project layout
 
 ```text
-UniServe/
+CampusFlow/
 ├── docs/                      # Architecture and design documents
 ├── src/
 │   ├── backend/               # Express API, models, controllers, routes

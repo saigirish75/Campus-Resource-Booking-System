@@ -29,6 +29,7 @@ import { useThemeStore } from '../store/themeStore';
 function Dashboard() {
   const { user } = useAuthStore();
   const { mode } = useThemeStore();
+  const isReviewRole = ['coordinator', 'admin', 'management'].includes(user?.role);
   const [stats, setStats] = useState({
     totalBookings: 0,
     pendingBookings: 0,
@@ -51,11 +52,11 @@ function Dashboard() {
         const bookings = bookingsResponse.data.bookings;
         setStats({
           totalBookings: bookings.length,
-          pendingBookings: bookings.filter(b => b.status === 'pending').length,
+          pendingBookings: bookings.filter(b => ['pending', 'pending_faculty', 'pending_coordinator'].includes(b.status)).length,
           approvedBookings: bookings.filter(b => b.status === 'approved').length,
           completedBookings: bookings.filter(b => b.status === 'completed').length,
           cancelledBookings: bookings.filter(b => b.status === 'cancelled').length,
-          totalResources: resourcesResponse.data.resources.length,
+          totalResources: resourcesResponse.resources.length,
           recentBookings: bookings.slice(0, 5),
         });
       } catch (error) {
@@ -73,52 +74,46 @@ function Dashboard() {
       title: 'Total Bookings',
       value: stats.totalBookings,
       icon: <BookOnlineIcon sx={{ fontSize: 32 }} />,
-      accent: '#10b981',
-      gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-      bgColor: mode === 'dark' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.08)',
+      accent: '#9cb5ca',
+      gradient: 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)',
+      bgColor: 'rgba(255,255,255,0.04)',
       change: '+12%',
     },
     {
       title: 'Pending Approval',
       value: stats.pendingBookings,
       icon: <PendingActionsIcon sx={{ fontSize: 32 }} />,
-      accent: '#f59e0b',
-      gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-      bgColor: mode === 'dark' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(245, 158, 11, 0.08)',
+      accent: '#9cb5ca',
+      gradient: 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)',
+      bgColor: 'rgba(255,255,255,0.04)',
       change: '+5%',
     },
     {
       title: 'Approved',
       value: stats.approvedBookings,
       icon: <CheckCircleIcon sx={{ fontSize: 32 }} />,
-      accent: '#34d399',
-      gradient: 'linear-gradient(135deg, #34d399 0%, #10b981 100%)',
-      bgColor: mode === 'dark' ? 'rgba(52, 211, 153, 0.15)' : 'rgba(52, 211, 153, 0.08)',
+      accent: '#9cb5ca',
+      gradient: 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)',
+      bgColor: 'rgba(255,255,255,0.04)',
       change: '+8%',
     },
     {
       title: 'Resources',
       value: stats.totalResources,
       icon: <MeetingRoomIcon sx={{ fontSize: 32 }} />,
-      accent: '#8b5cf6',
-      gradient: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
-      bgColor: mode === 'dark' ? 'rgba(139, 92, 246, 0.15)' : 'rgba(139, 92, 246, 0.08)',
+      accent: '#9cb5ca',
+      gradient: 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)',
+      bgColor: 'rgba(255,255,255,0.04)',
       change: '+3%',
     },
   ];
 
   const glassStyle = {
-    background: mode === 'dark' 
-      ? 'rgba(255, 255, 255, 0.05)'
-      : 'rgba(255, 255, 255, 0.7)',
-    backdropFilter: 'blur(10px)',
+    background: 'linear-gradient(140deg, rgba(8, 12, 20, 0.74) 0%, rgba(14, 22, 34, 0.62) 100%)',
+    backdropFilter: 'blur(18px)',
     borderRadius: '20px',
-    border: mode === 'dark'
-      ? '1px solid rgba(255, 255, 255, 0.1)'
-      : '1px solid rgba(255, 255, 255, 0.3)',
-    boxShadow: mode === 'dark'
-      ? '0 8px 32px 0 rgba(0, 0, 0, 0.37)'
-      : '0 8px 32px 0 rgba(31, 38, 135, 0.15)',
+    border: '1px solid transparent',
+    boxShadow: '0 14px 40px rgba(0,0,0,0.45)',
   };
 
   return (
@@ -130,9 +125,7 @@ function Dashboard() {
             ...glassStyle,
             p: 4,
             mb: 4,
-            background: mode === 'dark'
-              ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 5, 5, 0.15) 100%)'
-              : 'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(255, 255, 255, 0.1) 100%)',
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
           }}
         >
           <Grid container spacing={3} alignItems="center">
@@ -141,7 +134,7 @@ function Dashboard() {
                 sx={{
                   width: 80,
                   height: 80,
-                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                  background: 'linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.05) 100%)',
                   fontSize: '2rem',
                   fontWeight: 'bold',
                 }}
@@ -251,7 +244,7 @@ function Dashboard() {
               <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
                 <TimelineIcon sx={{ mr: 1, color: 'primary.main' }} />
                 <Typography variant="h5" fontWeight="bold">
-                  Recent Activity
+                  {isReviewRole ? 'Recent Booking Requests' : 'Recent Activity'}
                 </Typography>
               </Box>
               {loading ? (
@@ -265,10 +258,8 @@ function Dashboard() {
                         p: 2,
                         mb: 2,
                         borderRadius: '12px',
-                        background: mode === 'dark'
-                          ? 'rgba(255, 255, 255, 0.03)'
-                          : 'rgba(0, 0, 0, 0.02)',
-                        border: `1px solid ${mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'}`,
+                        background: 'rgba(255,255,255,0.03)',
+                        border: '1px solid transparent',
                         '&:last-child': { mb: 0 },
                       }}
                     >
@@ -280,6 +271,11 @@ function Dashboard() {
                           <Typography variant="caption" color="text.secondary">
                             {new Date(booking.start_time).toLocaleDateString()} • {booking.purpose}
                           </Typography>
+                          {isReviewRole && booking.user_id?.name && (
+                            <Typography variant="caption" color="text.secondary" display="block">
+                              Requested by: {booking.user_id.name}
+                            </Typography>
+                          )}
                         </Grid>
                         <Grid item>
                           <Chip
@@ -289,9 +285,8 @@ function Dashboard() {
                               background: booking.status === 'approved' ? 'rgba(16, 185, 129, 0.15)' :
                                          booking.status === 'pending' || booking.status === 'pending_faculty' || booking.status === 'pending_coordinator' ? 'rgba(245, 158, 11, 0.15)' :
                                          'rgba(148, 163, 184, 0.15)',
-                              color: booking.status === 'approved' ? '#10b981' :
-                                     booking.status === 'pending' || booking.status === 'pending_faculty' || booking.status === 'pending_coordinator' ? '#f59e0b' :
-                                     '#94a3b8',
+                                background: 'rgba(255,255,255,0.06)',
+                                color: '#dbe7f5',
                               fontWeight: '600',
                               fontSize: '0.7rem',
                               textTransform: 'uppercase',
@@ -339,10 +334,10 @@ function Dashboard() {
                     sx={{
                       height: 8,
                       borderRadius: 4,
-                      background: mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                      background: 'rgba(255,255,255,0.08)',
                       '& .MuiLinearProgress-bar': {
                         borderRadius: 4,
-                        background: 'linear-gradient(90deg, #10b981 0%, #34d399 100%)',
+                        background: 'linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.55) 100%)',
                       },
                     }}
                   />
@@ -362,10 +357,10 @@ function Dashboard() {
                     sx={{
                       height: 8,
                       borderRadius: 4,
-                      background: mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                      background: 'rgba(255,255,255,0.08)',
                       '& .MuiLinearProgress-bar': {
                         borderRadius: 4,
-                        background: 'linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%)',
+                        background: 'linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.55) 100%)',
                       },
                     }}
                   />
@@ -381,10 +376,10 @@ function Dashboard() {
                     sx={{
                       height: 8,
                       borderRadius: 4,
-                      background: mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                      background: 'rgba(255,255,255,0.08)',
                       '& .MuiLinearProgress-bar': {
                         borderRadius: 4,
-                        background: 'linear-gradient(90deg, #10b981 0%, #059669 100%)',
+                        background: 'linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.55) 100%)',
                       },
                     }}
                   />

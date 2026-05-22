@@ -7,12 +7,12 @@
         <mxCell id="1" parent="0" />
 
         <!-- ========== TITLE ========== -->
-        <mxCell id="title" value="UniServe - Campus Resource Booking System&#10;DFD Level 0: Context Diagram" style="text;html=1;strokeColor=none;fillColor=none;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;fontColor=#0d1b3a;" vertex="1" parent="1">
+        <mxCell id="title" value="CampusFlow - Campus Resource Booking System&#10;DFD Level 0: Context Diagram" style="text;html=1;strokeColor=none;fillColor=none;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;fontColor=#0d1b3a;" vertex="1" parent="1">
           <mxGeometry x="100" y="20" width="1600" height="60" as="geometry" />
         </mxCell>
 
         <!-- ========== CENTER: MAIN SYSTEM ========== -->
-        <mxCell id="system" value="UNISERVER SYSTEM&#10;Campus Resource Booking Platform" style="ellipse;whiteSpace=wrap;html=1;fillColor=#2196f3;strokeColor=#1565c0;strokeWidth=4;fontSize=14;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+        <mxCell id="system" value="CAMPUSFLOW SYSTEM&#10;Campus Resource Booking Platform" style="ellipse;whiteSpace=wrap;html=1;fillColor=#2196f3;strokeColor=#1565c0;strokeWidth=4;fontSize=14;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry x="650" y="450" width="300" height="160" as="geometry" />
         </mxCell>
 

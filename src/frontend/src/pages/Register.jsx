@@ -11,13 +11,11 @@ import {
   Alert,
   MenuItem,
   Fade,
-  Avatar,
   InputAdornment,
   IconButton,
   Grid,
 } from '@mui/material';
 import {
-  PersonAdd as RegisterIcon,
   Person as PersonIcon,
   Email as EmailIcon,
   Lock as LockIcon,
@@ -103,20 +101,6 @@ function Register() {
       <Container component="main" maxWidth="sm">
         <Fade in timeout={800}>
           <Card sx={{ ...glassStyle, p: 5 }}>
-            {/* Logo/Avatar */}
-            <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-              <Avatar
-                sx={{
-                  width: 80,
-                  height: 80,
-                  background: 'linear-gradient(135deg, #7ec8ff 0%, #57f0d1 100%)',
-                  boxShadow: '0 10px 30px rgba(87, 240, 209, 0.18)',
-                }}
-              >
-                <RegisterIcon sx={{ fontSize: 40 }} />
-              </Avatar>
-            </Box>
-
             {/* Title */}
             <Typography 
               component="h1" 
@@ -131,7 +115,7 @@ function Register() {
                 WebkitTextFillColor: 'transparent',
               }}
             >
-              UniServe
+              CampusFlow
             </Typography>
             <Typography 
               component="h2" 

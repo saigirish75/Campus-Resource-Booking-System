@@ -30,27 +30,27 @@ export const authAPI = {
 export const resourceAPI = {
   getAll: async (params = {}) => {
     const response = await api.get('/resources', { params });
-    return response.data;
+    return response.data.data;
   },
 
   getById: async (id) => {
     const response = await api.get(`/resources/${id}`);
-    return response.data;
+    return response.data.data;
   },
 
   create: async (resourceData) => {
     const response = await api.post('/resources', resourceData);
-    return response.data;
+    return response.data.data;
   },
 
   update: async (id, resourceData) => {
     const response = await api.put(`/resources/${id}`, resourceData);
-    return response.data;
+    return response.data.data;
   },
 
   delete: async (id) => {
     const response = await api.delete(`/resources/${id}`);
-    return response.data;
+    return response.data.data;
   },
 };
 
@@ -67,6 +67,16 @@ export const bookingAPI = {
 
   create: async (bookingData) => {
     const response = await api.post('/bookings', bookingData);
+    return response.data;
+  },
+
+  acquireHold: async (holdData) => {
+    const response = await api.post('/bookings/hold', holdData);
+    return response.data;
+  },
+
+  releaseHold: async (holdId) => {
+    const response = await api.delete(`/bookings/hold/${holdId}`);
     return response.data;
   },
 

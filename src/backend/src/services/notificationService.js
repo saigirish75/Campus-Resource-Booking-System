@@ -33,7 +33,7 @@ const sendEmail = async (to, subject, text, html) => {
 
   try {
     const info = await transporter.sendMail({
-      from: `"${process.env.EMAIL_FROM_NAME || 'UniServe'}" <${process.env.EMAIL_FROM || 'noreply@uniserve.edu'}>`,
+      from: `"${process.env.EMAIL_FROM_NAME || 'CampusFlow'}" <${process.env.EMAIL_FROM || 'noreply@campusflow.local'}>`,
       to,
       subject,
       text,
@@ -52,7 +52,7 @@ const sendEmail = async (to, subject, text, html) => {
  * Notify user of booking request submission
  */
 exports.notifyBookingRequest = async (user, booking, resource) => {
-  const subject = `UniServe: Booking Request Received - ${resource.name}`;
+  const subject = `CampusFlow: Booking Request Received - ${resource.name}`;
   const html = `
     <h1>Booking Request Submitted</h1>
     <p>Hi ${user.name},</p>
@@ -73,7 +73,7 @@ exports.notifyBookingRequest = async (user, booking, resource) => {
  * Notify user of booking approval
  */
 exports.notifyBookingApproval = async (user, booking, resource) => {
-  const subject = `UniServe: Booking Approved! - ${resource.name}`;
+  const subject = `CampusFlow: Booking Approved! - ${resource.name}`;
   const html = `
     <h1>Booking Approved</h1>
     <p>Great news, ${user.name}!</p>
@@ -92,7 +92,7 @@ exports.notifyBookingApproval = async (user, booking, resource) => {
  * Notify user of booking rejection
  */
 exports.notifyBookingRejection = async (user, booking, resource, reason) => {
-  const subject = `UniServe: Booking Request Rejected - ${resource.name}`;
+  const subject = `CampusFlow: Booking Request Rejected - ${resource.name}`;
   const html = `
     <h1>Booking Request Status</h1>
     <p>Hi ${user.name},</p>
@@ -108,7 +108,7 @@ exports.notifyBookingRejection = async (user, booking, resource, reason) => {
  * Notify user of check-in confirmation
  */
 exports.notifyCheckIn = async (user, booking, resource) => {
-  const subject = `UniServe: Check-in Confirmed - ${resource.name}`;
+  const subject = `CampusFlow: Check-in Confirmed - ${resource.name}`;
   const html = `
     <h1>Check-in Confirmed</h1>
     <p>Hi ${user.name},</p>

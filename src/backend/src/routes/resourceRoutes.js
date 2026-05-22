@@ -16,6 +16,12 @@ const createResourceValidation = [
     .withMessage('Invalid resource type'),
   body('capacity').optional().isInt({ min: 0 }).withMessage('Capacity must be a positive number'),
   body('location').optional().trim(),
+  body('building').optional().trim(),
+  body('floor').optional().trim(),
+  body('description').optional().trim(),
+  body('amenities').optional().isArray().withMessage('Amenities must be an array'),
+  body('is_available').optional().isBoolean().withMessage('Availability must be a boolean'),
+  body('requires_approval').optional().isBoolean().withMessage('Approval flag must be a boolean'),
   validate
 ];
 
@@ -23,9 +29,9 @@ const createResourceValidation = [
 router.get('/', authenticate, resourceController.getResources);
 router.get('/:id', authenticate, resourceController.getResource);
 
-// Admin only routes
-router.post('/', authenticate, authorize('admin'), createResourceValidation, resourceController.createResource);
-router.put('/:id', authenticate, authorize('admin'), resourceController.updateResource);
+// Admin and coordinator routes
+router.post('/', authenticate, authorize('admin', 'coordinator'), createResourceValidation, resourceController.createResource);
+router.put('/:id', authenticate, authorize('admin', 'coordinator'), resourceController.updateResource);
 router.delete('/:id', authenticate, authorize('admin'), resourceController.deleteResource);
 
 module.exports = router;

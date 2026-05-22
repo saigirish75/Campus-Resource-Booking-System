@@ -124,25 +124,31 @@ function Bookings() {
   };
 
   const canApproveReject = ['coordinator', 'admin'].includes(user?.role);
+  const isReviewRole = ['coordinator', 'admin', 'management'].includes(user?.role);
+  const canCreateBooking = ['student', 'faculty'].includes(user?.role);
   const getBookingUserId = (booking) => {
     if (!booking?.user_id) return null;
     return typeof booking.user_id === 'string' ? booking.user_id : booking.user_id._id;
   };
 
-  const canCancel = (booking) => getBookingUserId(booking) === user?.id || user?.role === 'admin';
+  const canCancel = (booking) => {
+    if (user?.role === 'admin') return true;
+    if (!['student', 'faculty'].includes(user?.role)) return false;
+    return getBookingUserId(booking) === user?.id;
+  };
+
+  const canCheckOut = (booking) => {
+    if (user?.role === 'admin') return true;
+    if (!['student', 'faculty'].includes(user?.role)) return false;
+    return getBookingUserId(booking) === user?.id;
+  };
 
   const glassStyle = {
-    background: mode === 'dark' 
-      ? 'rgba(255, 255, 255, 0.05)'
-      : 'rgba(255, 255, 255, 0.7)',
-    backdropFilter: 'blur(10px)',
+    background: 'linear-gradient(140deg, rgba(8, 12, 20, 0.74) 0%, rgba(14, 22, 34, 0.62) 100%)',
+    backdropFilter: 'blur(18px)',
     borderRadius: '20px',
-    border: mode === 'dark'
-      ? '1px solid rgba(255, 255, 255, 0.1)'
-      : '1px solid rgba(255, 255, 255, 0.3)',
-    boxShadow: mode === 'dark'
-      ? '0 8px 32px 0 rgba(0, 0, 0, 0.37)'
-      : '0 8px 32px 0 rgba(31, 38, 135, 0.15)',
+    border: '1px solid transparent',
+    boxShadow: '0 14px 40px rgba(0,0,0,0.45)',
   };
 
   const getStatusColor = (status) => {
@@ -167,32 +173,36 @@ function Bookings() {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
           <Box>
             <Typography variant="h3" fontWeight="bold" gutterBottom>
-              📅 My Bookings
+              {isReviewRole ? '📋 All Bookings' : '📅 My Bookings'}
             </Typography>
             <Typography variant="body1" color="text.secondary">
-              View and manage your resource bookings
+              {isReviewRole
+                ? 'Review and manage booking requests from all users'
+                : 'View and manage your resource bookings'}
             </Typography>
           </Box>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => navigate('/bookings/new')}
-            sx={{ 
-              py: 1.5,
-              px: 3,
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              fontWeight: 'bold',
-              textTransform: 'none',
-              boxShadow: '0 4px 15px 0 rgba(16, 185, 129, 0.4)',
-              '&:hover': {
-                background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
-                boxShadow: '0 6px 20px 0 rgba(16, 185, 129, 0.6)',
-              },
-            }}
-          >
-            New Booking
-          </Button>
+          {canCreateBooking && (
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => navigate('/bookings/new')}
+              sx={{ 
+                py: 1.5,
+                px: 3,
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                fontWeight: 'bold',
+                textTransform: 'none',
+                boxShadow: '0 4px 15px 0 rgba(16, 185, 129, 0.4)',
+                '&:hover': {
+                  background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
+                  boxShadow: '0 6px 20px 0 rgba(16, 185, 129, 0.6)',
+                },
+              }}
+            >
+              New Booking
+            </Button>
+          )}
         </Box>
       </Fade>
 
@@ -231,19 +241,7 @@ function Bookings() {
                     },
                   }}
                 >
-                  {/* Gradient overlay */}
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      top: 0,
-                      right: 0,
-                      width: '150px',
-                      height: '150px',
-                      background: getStatusColor(booking.status).bg,
-                      opacity: 0.3,
-                      borderRadius: '0 0 0 100%',
-                    }}
-                  />
+                  <Box sx={{ position: 'absolute', inset: 0, background: 'transparent' }} />
                   
                   <CardContent sx={{ p: 3, position: 'relative', zIndex: 1 }}>
                     {/* Header with Status */}
@@ -256,8 +254,8 @@ function Bookings() {
                           label={(booking.resource_id?.type || 'other').replace('_', ' ').toUpperCase()}
                           size="small"
                           sx={{
-                            background: mode === 'dark' ? 'rgba(79, 172, 254, 0.1)' : 'rgba(79, 172, 254, 0.1)',
-                            color: '#4facfe',
+                            background: 'rgba(255,255,255,0.06)',
+                            color: '#dbe7f5',
                             fontWeight: 'bold',
                           }}
                         />
@@ -267,8 +265,8 @@ function Bookings() {
                           label={booking.status.toUpperCase()}
                           size="small"
                           sx={{
-                            background: getStatusColor(booking.status).bg,
-                            color: getStatusColor(booking.status).color,
+                            background: 'rgba(255,255,255,0.06)',
+                            color: '#dbe7f5',
                             fontWeight: 'bold',
                           }}
                         />
@@ -279,8 +277,8 @@ function Bookings() {
                             size="small"
                             sx={{
                               mt: 0.5,
-                              background: 'rgba(67, 233, 123, 0.1)',
-                              color: '#43e97b',
+                              background: 'rgba(255,255,255,0.06)',
+                              color: '#dbe7f5',
                               fontWeight: 'bold',
                             }}
                           />
@@ -302,10 +300,20 @@ function Bookings() {
                           {booking.purpose}
                         </Typography>
                       </Box>
+                      {isReviewRole && booking.user_id && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
+                          <Avatar sx={{ width: 24, height: 24, fontSize: 12 }}>
+                            {(booking.user_id?.name || 'U').charAt(0).toUpperCase()}
+                          </Avatar>
+                          <Typography variant="caption" color="text.secondary">
+                            Requested by: {booking.user_id?.name || 'Unknown User'}
+                          </Typography>
+                        </Box>
+                      )}
                     </Box>
 
                     {/* Actions */}
-                    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', pt: 2, borderTop: `1px solid ${mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}` }}>
+                    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', pt: 2, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
                       {booking.status === 'approved' && booking.qr_code && (
                         <Button
                           size="small"
@@ -315,18 +323,18 @@ function Bookings() {
                           sx={{
                             borderRadius: '8px',
                             textTransform: 'none',
-                            borderColor: mode === 'dark' ? 'rgba(16, 185, 129, 0.5)' : '#10b981',
-                            color: '#10b981',
+                            borderColor: 'rgba(255,255,255,0.18)',
+                            color: '#dbe7f5',
                             '&:hover': {
-                              borderColor: '#10b981',
-                              background: 'rgba(16, 185, 129, 0.1)',
+                              borderColor: 'rgba(255,255,255,0.28)',
+                              background: 'rgba(255,255,255,0.06)',
                             },
                           }}
                         >
                           QR Code
                         </Button>
                       )}
-                      {canApproveReject && booking.status === 'pending' && (
+                      {canApproveReject && ['pending', 'pending_faculty', 'pending_coordinator'].includes(booking.status) && (
                         <>
                           <Button
                             size="small"
@@ -336,11 +344,11 @@ function Bookings() {
                             sx={{
                               borderRadius: '8px',
                               textTransform: 'none',
-                              borderColor: mode === 'dark' ? 'rgba(67, 233, 123, 0.5)' : '#43e97b',
-                              color: '#43e97b',
+                              borderColor: 'rgba(255,255,255,0.18)',
+                              color: '#dbe7f5',
                               '&:hover': {
-                                borderColor: '#43e97b',
-                                background: 'rgba(67, 233, 123, 0.1)',
+                                borderColor: 'rgba(255,255,255,0.28)',
+                                background: 'rgba(255,255,255,0.06)',
                               },
                             }}
                           >
@@ -354,11 +362,11 @@ function Bookings() {
                             sx={{
                               borderRadius: '8px',
                               textTransform: 'none',
-                              borderColor: mode === 'dark' ? 'rgba(245, 87, 108, 0.5)' : '#f5576c',
-                              color: '#f5576c',
+                              borderColor: 'rgba(255,255,255,0.18)',
+                              color: '#dbe7f5',
                               '&:hover': {
-                                borderColor: '#f5576c',
-                                background: 'rgba(245, 87, 108, 0.1)',
+                                borderColor: 'rgba(255,255,255,0.28)',
+                                background: 'rgba(255,255,255,0.06)',
                               },
                             }}
                           >
@@ -386,7 +394,7 @@ function Bookings() {
                           Cancel
                         </Button>
                       )}
-                      {booking.status === 'checked_in' && (
+                      {canCheckOut(booking) && booking.status === 'checked_in' && (
                         <Button
                           size="small"
                           variant="contained"
@@ -395,8 +403,8 @@ function Bookings() {
                           sx={{
                             borderRadius: '8px',
                             textTransform: 'none',
-                            background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-                            boxShadow: '0 4px 12px rgba(79, 172, 254, 0.3)',
+                            background: 'linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.08) 100%)',
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
                           }}
                         >
                           Check-out

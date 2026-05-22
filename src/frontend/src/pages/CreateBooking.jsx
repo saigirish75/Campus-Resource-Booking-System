@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -21,12 +21,11 @@ import { toast } from 'react-toastify';
 import { format } from 'date-fns';
 import { bookingAPI, resourceAPI } from '../services/api';
 import { useThemeStore } from '../store/themeStore';
+import { useAuthStore } from '../store/authStore';
 
 const steps = ['Search Resources', 'Select Resource', 'Booking Details'];
 
 const validationSchema = Yup.object({
-  start_time: Yup.date().required('Start time is required').min(new Date(), 'Start time must be in the future'),
-  end_time: Yup.date().required('End time is required').min(Yup.ref('start_time'), 'End time must be after start time'),
   purpose: Yup.string().required('Purpose is required'),
   attendees_count: Yup.number().nullable().transform((value) => (Number.isNaN(value) ? null : value)).min(1, 'Must be at least 1'),
 });
@@ -34,9 +33,11 @@ const validationSchema = Yup.object({
 function CreateBooking() {
   const navigate = useNavigate();
   const { mode } = useThemeStore();
+  const { user } = useAuthStore();
   const [activeStep, setActiveStep] = useState(0);
   const [availableResources, setAvailableResources] = useState([]);
   const [selectedResource, setSelectedResource] = useState(null);
+  const [selectedHoldId, setSelectedHoldId] = useState(null);
   const [conflictAlternatives, setConflictAlternatives] = useState([]);
   const [searchParams, setSearchParams] = useState({
     start_time: '',
@@ -44,6 +45,17 @@ function CreateBooking() {
     type: '',
     capacity_min: '',
   });
+
+  const releaseCurrentHold = async () => {
+    if (!selectedHoldId) return;
+    try {
+      await bookingAPI.releaseHold(selectedHoldId);
+    } catch (error) {
+      // Ignore hold release failures during navigation/unmount.
+    } finally {
+      setSelectedHoldId(null);
+    }
+  };
 
   const formik = useFormik({
     initialValues: {
@@ -56,11 +68,23 @@ function CreateBooking() {
     validationSchema,
     onSubmit: async (values) => {
       try {
+        if (!selectedResource?._id) {
+          toast.error('Please select a resource first');
+          return;
+        }
+
+        if (!values.start_time || !values.end_time) {
+          toast.error('Please search availability again with valid start and end time');
+          return;
+        }
+
         await bookingAPI.create({
           resource_id: selectedResource._id,
+          hold_id: selectedHoldId,
           ...values,
         });
         toast.success('Booking request submitted successfully');
+        setSelectedHoldId(null);
         navigate('/bookings');
       } catch (error) {
         if (error.response?.status === 409) {
@@ -81,6 +105,24 @@ function CreateBooking() {
         return;
       }
 
+      const start = new Date(searchParams.start_time);
+      const end = new Date(searchParams.end_time);
+
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+        toast.error('Please enter a valid date and time range');
+        return;
+      }
+
+      if (start >= end) {
+        toast.error('End time must be after start time');
+        return;
+      }
+
+      if (start <= new Date()) {
+        toast.error('Start time must be in the future');
+        return;
+      }
+
       const response = await bookingAPI.searchAvailable(searchParams);
       const resources = response.data.available_resources || [];
       setAvailableResources(resources);
@@ -98,12 +140,32 @@ function CreateBooking() {
     }
   };
 
+  const handleSelectResource = async (resource) => {
+    try {
+      if (selectedHoldId) {
+        await bookingAPI.releaseHold(selectedHoldId);
+      }
+
+      const holdResponse = await bookingAPI.acquireHold({
+        resource_id: resource._id,
+        start_time: formik.values.start_time,
+        end_time: formik.values.end_time,
+      });
+
+      setSelectedHoldId(holdResponse?.data?.hold?._id || null);
+      setSelectedResource(resource);
+      setActiveStep(2);
+      toast.success('Room locked for you for a short time. Complete booking now.');
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to lock room. Please try another resource.');
+    }
+  };
+
   const handleSelectAlternative = async (alternative) => {
     try {
       if (alternative.type === 'alternative_resource' && alternative.resource_id) {
         const response = await resourceAPI.getById(alternative.resource_id);
-        setSelectedResource(response.data.resource);
-        setActiveStep(2);
+        await handleSelectResource(response.resource);
       }
 
       if (alternative.type === 'alternative_time') {
@@ -124,11 +186,30 @@ function CreateBooking() {
   };
 
   const glassStyle = {
-    background: mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.7)',
-    backdropFilter: 'blur(10px)',
+    background: 'linear-gradient(140deg, rgba(8, 12, 20, 0.74) 0%, rgba(14, 22, 34, 0.62) 100%)',
+    backdropFilter: 'blur(18px)',
     borderRadius: '20px',
-    border: mode === 'dark' ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(255, 255, 255, 0.3)',
+    border: '1px solid transparent',
+    boxShadow: '0 14px 40px rgba(0,0,0,0.45)',
   };
+
+  const canCreateBooking = ['student', 'faculty'].includes(user?.role);
+
+  useEffect(() => () => {
+    if (selectedHoldId) {
+      bookingAPI.releaseHold(selectedHoldId).catch(() => {});
+    }
+  }, [selectedHoldId]);
+
+  if (!canCreateBooking) {
+    return (
+      <Box sx={{ p: { xs: 2, md: 3 } }}>
+        <Alert severity="warning">
+          Only students and faculty can create bookings. Coordinators can manage resources and approve/reject requests.
+        </Alert>
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ p: { xs: 2, md: 3 } }}>
@@ -218,9 +299,7 @@ function CreateBooking() {
                   <MenuItem value="">All Types</MenuItem>
                   <MenuItem value="classroom">Classroom</MenuItem>
                   <MenuItem value="laboratory">Laboratory</MenuItem>
-                  <MenuItem value="seminar_hall">Seminar Hall</MenuItem>
                   <MenuItem value="auditorium">Auditorium</MenuItem>
-                  <MenuItem value="equipment">Equipment</MenuItem>
                   <MenuItem value="other">Other</MenuItem>
                 </TextField>
               </Grid>
@@ -253,10 +332,7 @@ function CreateBooking() {
                       cursor: 'pointer',
                       border: selectedResource?._id === resource._id ? '2px solid #1976d2' : '1px solid rgba(0,0,0,0.12)',
                     }}
-                    onClick={() => {
-                      setSelectedResource(resource);
-                      setActiveStep(2);
-                    }}
+                    onClick={() => handleSelectResource(resource)}
                   >
                     <Typography fontWeight="bold">{resource.name}</Typography>
                     <Typography variant="caption" color="text.secondary">
@@ -270,7 +346,13 @@ function CreateBooking() {
               ))}
             </Grid>
             <Box sx={{ mt: 2 }}>
-              <Button onClick={() => setActiveStep(0)}>Back</Button>
+              <Button onClick={async () => {
+                await releaseCurrentHold();
+                setSelectedResource(null);
+                setActiveStep(0);
+              }}>
+                Back
+              </Button>
             </Box>
           </>
         )}
@@ -319,7 +401,13 @@ function CreateBooking() {
               </Grid>
             </Grid>
             <Box sx={{ mt: 2, display: 'flex', justifyContent: 'space-between' }}>
-              <Button onClick={() => setActiveStep(1)}>Back</Button>
+              <Button onClick={async () => {
+                await releaseCurrentHold();
+                setSelectedResource(null);
+                setActiveStep(1);
+              }}>
+                Back
+              </Button>
               <Button type="submit" variant="contained" disabled={formik.isSubmitting}>
                 Submit Booking
               </Button>

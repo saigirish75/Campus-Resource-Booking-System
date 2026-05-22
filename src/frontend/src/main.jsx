@@ -6,12 +6,10 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import App from './App';
 import { getTheme } from './theme';
-import { useThemeStore } from './store/themeStore';
 import './index.css';
 
 function Root() {
-  const { mode } = useThemeStore();
-  const theme = React.useMemo(() => getTheme(mode), [mode]);
+  const theme = React.useMemo(() => getTheme('dark'), []);
 
   return (
     <ThemeProvider theme={theme}>
@@ -27,7 +25,7 @@ function Root() {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme={mode}
+        theme="dark"
       />
     </ThemeProvider>
   );

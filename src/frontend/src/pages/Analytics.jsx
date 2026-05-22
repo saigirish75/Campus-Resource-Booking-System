@@ -16,7 +16,6 @@ import {
   BarChart,
   Bar,
   XAxis,
-  YAxis,
   CartesianGrid,
   Tooltip as RechartsTooltip,
   Legend,
@@ -81,6 +80,9 @@ function Analytics() {
   };
 
   const handleDateChange = (field, value) => {
+    const newRange = { ...dateRange, [field]: value };
+    setDateRange(newRange);
+
     if (newRange.start && newRange.end) {
       fetchAllAnalytics({ start_date: newRange.start, end_date: newRange.end });
     }
@@ -134,17 +136,11 @@ function Analytics() {
   const totalCheckedIn = utilizationChartData.reduce((sum, item) => sum + item.checkedIn, 0);
 
   const glassStyle = {
-    background: mode === 'dark' 
-      ? 'rgba(255, 255, 255, 0.05)'
-      : 'rgba(255, 255, 255, 0.7)',
-    backdropFilter: 'blur(10px)',
+    background: 'linear-gradient(140deg, rgba(8, 12, 20, 0.74) 0%, rgba(14, 22, 34, 0.62) 100%)',
+    backdropFilter: 'blur(18px)',
     borderRadius: '20px',
-    border: mode === 'dark'
-      ? '1px solid rgba(255, 255, 255, 0.1)'
-      : '1px solid rgba(255, 255, 255, 0.3)',
-    boxShadow: mode === 'dark'
-      ? '0 8px 32px 0 rgba(0, 0, 0, 0.37)'
-      : '0 8px 32px 0 rgba(31, 38, 135, 0.15)',
+    border: '1px solid transparent',
+    boxShadow: '0 14px 40px rgba(0,0,0,0.45)',
   };
 
   return (
@@ -208,7 +204,7 @@ function Analytics() {
               <Button
                 variant="contained"
                 fullWidth
-                onClick={() => fetchAnalytics({ start_date: dateRange.start, end_date: dateRange.end })}
+                onClick={() => fetchAllAnalytics({ start_date: dateRange.start, end_date: dateRange.end })}
                 sx={{
                   py: 1.5,
                   borderRadius: '12px',
@@ -231,17 +227,17 @@ function Analytics() {
           <Grow in timeout={1000}>
             <Card sx={{ 
               ...glassStyle,
-              background: 'linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(102, 126, 234, 0.05) 100%)',
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
             }}>
               <CardContent>
                 <Box display="flex" alignItems="center" justifyContent="space-between">
                   <Box>
-                    <Typography variant="h3" sx={{ fontWeight: 700, mb: 1, color: '#10b981' }}>
+                    <Typography variant="h3" sx={{ fontWeight: 700, mb: 1, color: '#dbe7f5' }}>
                       {totalBookings}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">Total Bookings</Typography>
                   </Box>
-                  <EventIcon sx={{ fontSize: 48, color: '#10b981', opacity: 0.7 }} />
+                  <EventIcon sx={{ fontSize: 48, color: '#dbe7f5', opacity: 0.7 }} />
                 </Box>
               </CardContent>
             </Card>
@@ -251,17 +247,17 @@ function Analytics() {
           <Grow in timeout={1100}>
             <Card sx={{ 
               ...glassStyle,
-              background: 'linear-gradient(135deg, rgba(245, 87, 108, 0.2) 0%, rgba(245, 87, 108, 0.05) 100%)',
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
             }}>
               <CardContent>
                 <Box display="flex" alignItems="center" justifyContent="space-between">
                   <Box>
-                    <Typography variant="h3" sx={{ fontWeight: 700, mb: 1, color: '#f5576c' }}>
+                    <Typography variant="h3" sx={{ fontWeight: 700, mb: 1, color: '#dbe7f5' }}>
                       {totalHours}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">Total Hours</Typography>
                   </Box>
-                  <AccessTimeIcon sx={{ fontSize: 48, color: '#f5576c', opacity: 0.7 }} />
+                  <AccessTimeIcon sx={{ fontSize: 48, color: '#dbe7f5', opacity: 0.7 }} />
                 </Box>
               </CardContent>
             </Card>
@@ -271,17 +267,17 @@ function Analytics() {
           <Grow in timeout={1200}>
             <Card sx={{ 
               ...glassStyle,
-              background: 'linear-gradient(135deg, rgba(67, 233, 123, 0.2) 0%, rgba(67, 233, 123, 0.05) 100%)',
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
             }}>
               <CardContent>
                 <Box display="flex" alignItems="center" justifyContent="space-between">
                   <Box>
-                    <Typography variant="h3" sx={{ fontWeight: 700, mb: 1, color: '#43e97b' }}>
+                    <Typography variant="h3" sx={{ fontWeight: 700, mb: 1, color: '#dbe7f5' }}>
                       {totalCheckedIn}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">Checked In</Typography>
                   </Box>
-                  <TrendingUpIcon sx={{ fontSize: 48, color: '#43e97b', opacity: 0.7 }} />
+                  <TrendingUpIcon sx={{ fontSize: 48, color: '#dbe7f5', opacity: 0.7 }} />
                 </Box>
               </CardContent>
             </Card>
@@ -291,17 +287,17 @@ function Analytics() {
           <Grow in timeout={1300}>
             <Card sx={{ 
               ...glassStyle,
-              background: 'linear-gradient(135deg, rgba(251, 191, 36, 0.2) 0%, rgba(251, 191, 36, 0.05) 100%)',
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
             }}>
               <CardContent>
                 <Box display="flex" alignItems="center" justifyContent="space-between">
                   <Box>
-                    <Typography variant="h3" sx={{ fontWeight: 700, mb: 1, color: '#fbbf24' }}>
+                    <Typography variant="h3" sx={{ fontWeight: 700, mb: 1, color: '#dbe7f5' }}>
                       {departmentData.length}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">Departments</Typography>
                   </Box>
-                  <GroupIcon sx={{ fontSize: 48, color: '#fbbf24', opacity: 0.7 }} />
+                  <GroupIcon sx={{ fontSize: 48, color: '#dbe7f5', opacity: 0.7 }} />
                 </Box>
               </CardContent>
             </Card>
@@ -323,7 +319,6 @@ function Analytics() {
                   <BarChart data={utilizationChartData}>
                     <CartesianGrid strokeDasharray="3 3" stroke={mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'} />
                     <XAxis dataKey="type" stroke={mode === 'dark' ? '#fff' : '#000'} />
-                    <YAxis stroke={mode === 'dark' ? '#fff' : '#000'} />
                     <RechartsTooltip 
                       contentStyle={{ 
                         background: mode === 'dark' ? 'rgba(0,0,0,0.9)' : 'rgba(255,255,255,0.95)',
@@ -393,7 +388,6 @@ function Analytics() {
                   <LineChart data={peakHoursData.slice(0, 10)}>
                     <CartesianGrid strokeDasharray="3 3" stroke={mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'} />
                     <XAxis dataKey="hour" stroke={mode === 'dark' ? '#fff' : '#000'} />
-                    <YAxis stroke={mode === 'dark' ? '#fff' : '#000'} />
                     <RechartsTooltip 
                       contentStyle={{ 
                         background: mode === 'dark' ? 'rgba(0,0,0,0.9)' : 'rgba(255,255,255,0.95)',
@@ -434,7 +428,7 @@ function Analytics() {
                           p: 3,
                           borderRadius: '16px',
                           background: mode === 'dark' ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)',
-                          border: `1px solid ${mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'}`,
+                          border: '1px solid transparent',
                         }}
                       >
                         <Typography variant="subtitle1" fontWeight="600" gutterBottom>
@@ -443,7 +437,7 @@ function Analytics() {
                         <Chip 
                           label={resource.type} 
                           size="small"
-                          sx={{ mb: 1, background: 'rgba(16, 185, 129, 0.1)', color: '#10b981' }}
+                          sx={{ mb: 1, background: 'rgba(255,255,255,0.06)', color: '#dbe7f5' }}
                         />
                         <Typography variant="body2" color="text.secondary">
                           {resource.bookings} bookings • {resource.hours} hours

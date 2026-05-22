@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- UniServe System Architecture Diagram - Draw.io Format (NEATLY ALIGNED)
+<!-- CampusFlow System Architecture Diagram - Draw.io Format (NEATLY ALIGNED)
 To use this file:
 1. Go to draw.io (https://app.diagrams.net/)
 2. File → Open → Select this file
 3. The diagram will render automatically with all module interactions
 
 Generated: March 16, 2026
-System: UniServe - Campus Resource Booking System
+System: CampusFlow - Campus Resource Booking System
 -->
 
 <mxfile host="Electron" modified="2026-03-16T12:30:00.000Z" agent="5.0" etag="def456" version="14.0.0" type="device">
-  <diagram id="uniServeArchitecture" name="UniServe System Architecture">
+  <diagram id="campusFlowArchitecture" name="CampusFlow System Architecture">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1200" background="#f8f9fa" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
         <!-- ==================== TITLE ==================== -->
-        <mxCell id="title" value="UniServe - Campus Resource Booking System&#10;Module Interaction Architecture Diagram" style="text;html=1;strokeColor=none;fillColor=none;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;fontColor=#1a237e;" vertex="1" parent="1">
+        <mxCell id="title" value="CampusFlow - Campus Resource Booking System&#10;Module Interaction Architecture Diagram" style="text;html=1;strokeColor=none;fillColor=none;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;fontColor=#1a237e;" vertex="1" parent="1">
           <mxGeometry x="200" y="15" width="1600" height="55" as="geometry" />
         </mxCell>
 

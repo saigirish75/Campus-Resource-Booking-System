@@ -3,11 +3,27 @@
  * Handles booking creation, approval, and management
  */
 
-const { Booking, Resource, User } = require('../models');
+const { Booking, Resource, User, BookingHold } = require('../models');
 const logger = require('../utils/logger');
 const notificationService = require('../services/notificationService');
 const QRCode = require('qrcode');
 const { v4: uuidv4 } = require('uuid');
+
+const HOLD_MINUTES = parseInt(process.env.BOOKING_HOLD_MINUTES || '2', 10);
+const ACTIVE_BOOKING_STATUSES = ['pending', 'pending_faculty', 'pending_coordinator', 'approved', 'checked_in'];
+
+const buildOverlapQuery = (startTime, endTime) => ({
+  $or: [
+    { start_time: { $gte: startTime, $lt: endTime } },
+    { end_time: { $gt: startTime, $lte: endTime } },
+    {
+      $and: [
+        { start_time: { $lte: startTime } },
+        { end_time: { $gte: endTime } }
+      ]
+    }
+  ]
+});
 
 /**
  * Check for booking conflicts and find alternatives
@@ -15,21 +31,8 @@ const { v4: uuidv4 } = require('uuid');
 const checkConflictAndFindAlternatives = async (resourceId, startTime, endTime, excludeBookingId = null) => {
   const query = {
     resource_id: resourceId,
-    status: { $in: ['pending', 'approved', 'checked_in'] },
-    $or: [
-      {
-        start_time: { $gte: startTime, $lte: endTime }
-      },
-      {
-        end_time: { $gte: startTime, $lte: endTime }
-      },
-      {
-        $and: [
-          { start_time: { $lte: startTime } },
-          { end_time: { $gte: endTime } }
-        ]
-      }
-    ]
+    status: { $in: ACTIVE_BOOKING_STATUSES },
+    ...buildOverlapQuery(startTime, endTime)
   };
 
   if (excludeBookingId) {
@@ -59,17 +62,8 @@ const checkConflictAndFindAlternatives = async (resourceId, startTime, endTime, 
       for (const similarResource of similarResources) {
         const similarConflict = await Booking.findOne({
           resource_id: similarResource._id,
-          status: { $in: ['pending', 'approved', 'checked_in'] },
-          $or: [
-            { start_time: { $gte: startTime, $lte: endTime } },
-            { end_time: { $gte: startTime, $lte: endTime } },
-            {
-              $and: [
-                { start_time: { $lte: startTime } },
-                { end_time: { $gte: endTime } }
-              ]
-            }
-          ]
+          status: { $in: ACTIVE_BOOKING_STATUSES },
+          ...buildOverlapQuery(startTime, endTime)
         });
 
         if (!similarConflict) {
@@ -96,17 +90,8 @@ const checkConflictAndFindAlternatives = async (resourceId, startTime, endTime, 
       for (const timeSlot of alternativeTimes) {
         const timeConflict = await Booking.findOne({
           resource_id: resourceId,
-          status: { $in: ['pending', 'approved', 'checked_in'] },
-          $or: [
-            { start_time: { $gte: timeSlot.start, $lte: timeSlot.end } },
-            { end_time: { $gte: timeSlot.start, $lte: timeSlot.end } },
-            {
-              $and: [
-                { start_time: { $lte: timeSlot.start } },
-                { end_time: { $gte: timeSlot.end } }
-              ]
-            }
-          ]
+          status: { $in: ACTIVE_BOOKING_STATUSES },
+          ...buildOverlapQuery(timeSlot.start, timeSlot.end)
         });
 
         if (!timeConflict && timeSlot.start > new Date()) {
@@ -126,6 +111,133 @@ const checkConflictAndFindAlternatives = async (resourceId, startTime, endTime, 
   }
 
   return { hasConflict, alternatives };
+};
+
+/**
+ * Acquire booking hold (temporary lock)
+ * POST /api/v1/bookings/hold
+ */
+exports.acquireBookingHold = async (req, res, next) => {
+  try {
+    const { resource_id, start_time, end_time } = req.body;
+
+    const startTime = new Date(start_time);
+    const endTime = new Date(end_time);
+    const now = new Date();
+
+    if (Number.isNaN(startTime.getTime()) || Number.isNaN(endTime.getTime()) || startTime >= endTime || startTime <= now) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid booking hold time range'
+      });
+    }
+
+    const resource = await Resource.findById(resource_id);
+    if (!resource || !resource.is_available) {
+      return res.status(404).json({
+        success: false,
+        message: 'Resource is not available'
+      });
+    }
+
+    await BookingHold.deleteMany({ expires_at: { $lte: now } });
+
+    const existingHold = await BookingHold.findOne({
+      resource_id,
+      user_id: req.user.id,
+      start_time: startTime,
+      end_time: endTime,
+      expires_at: { $gt: now }
+    });
+
+    const overlapQuery = buildOverlapQuery(startTime, endTime);
+
+    const conflictingBooking = await Booking.findOne({
+      resource_id,
+      status: { $in: ACTIVE_BOOKING_STATUSES },
+      ...overlapQuery
+    });
+
+    if (conflictingBooking) {
+      return res.status(409).json({
+        success: false,
+        message: 'Resource already booked for this slot'
+      });
+    }
+
+    const conflictingHold = await BookingHold.findOne({
+      resource_id,
+      user_id: { $ne: req.user.id },
+      expires_at: { $gt: now },
+      ...overlapQuery
+    });
+
+    if (conflictingHold) {
+      return res.status(409).json({
+        success: false,
+        message: 'Resource is temporarily locked by another user. Please try again shortly.'
+      });
+    }
+
+    const expiresAt = new Date(now.getTime() + HOLD_MINUTES * 60 * 1000);
+
+    let hold = existingHold;
+    if (hold) {
+      hold.expires_at = expiresAt;
+      await hold.save();
+    } else {
+      hold = await BookingHold.create({
+        resource_id,
+        user_id: req.user.id,
+        start_time: startTime,
+        end_time: endTime,
+        expires_at: expiresAt
+      });
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'Resource locked temporarily for your booking',
+      data: {
+        hold
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Release booking hold
+ * DELETE /api/v1/bookings/hold/:id
+ */
+exports.releaseBookingHold = async (req, res, next) => {
+  try {
+    const hold = await BookingHold.findById(req.params.id);
+
+    if (!hold) {
+      return res.status(404).json({
+        success: false,
+        message: 'Hold not found or already released'
+      });
+    }
+
+    if (hold.user_id.toString() !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to release this hold'
+      });
+    }
+
+    await hold.deleteOne();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Resource hold released'
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
@@ -240,7 +352,14 @@ exports.getBooking = async (req, res, next) => {
  */
 exports.createBooking = async (req, res, next) => {
   try {
-    const { resource_id, start_time, end_time, purpose, attendees_count, special_requirements } = req.body;
+    const { resource_id, start_time, end_time, purpose, attendees_count, special_requirements, hold_id } = req.body;
+
+    if (!['student', 'faculty'].includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Only students and faculty can create bookings'
+      });
+    }
 
     // Validate resource exists and is available
     const resource = await Resource.findById(resource_id);
@@ -263,6 +382,39 @@ exports.createBooking = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'Cannot book resources in the past'
+      });
+    }
+
+    const now = new Date();
+    await BookingHold.deleteMany({ expires_at: { $lte: now } });
+
+    const hold = await BookingHold.findOne({
+      _id: hold_id,
+      resource_id,
+      user_id: req.user.id,
+      start_time: new Date(start_time),
+      end_time: new Date(end_time),
+      expires_at: { $gt: now }
+    });
+
+    if (!hold) {
+      return res.status(409).json({
+        success: false,
+        message: 'Booking hold expired or invalid. Please select the resource again.'
+      });
+    }
+
+    const conflictingHold = await BookingHold.findOne({
+      resource_id,
+      user_id: { $ne: req.user.id },
+      expires_at: { $gt: now },
+      ...buildOverlapQuery(new Date(start_time), new Date(end_time))
+    });
+
+    if (conflictingHold) {
+      return res.status(409).json({
+        success: false,
+        message: 'Resource is currently locked by another user'
       });
     }
 
@@ -308,6 +460,8 @@ exports.createBooking = async (req, res, next) => {
       status: initialStatus
     });
     await booking.save();
+
+    await hold.deleteOne();
 
     // Generate QR code with the persisted booking ID so scanner can resolve it directly.
     const qrData = {
@@ -399,7 +553,7 @@ exports.approveBooking = async (req, res, next) => {
       notificationService.notifyBookingApproval(bookingUser, booking, booking.resource_id);
     } else {
       // Notifying that it moved to next level (coordinator)
-      notificationService.sendEmail(bookingUser.email, `UniServe: Booking Moved to Coordinator`, 
+      notificationService.sendEmail(bookingUser.email, `CampusFlow: Booking Moved to Coordinator`, 
         `Your booking for ${booking.resource_id.name} has been approved by Faculty and is now with the Coordinator.`);
     }
 
@@ -482,8 +636,12 @@ exports.cancelBooking = async (req, res, next) => {
       });
     }
 
-    // Only the booking owner or admin can cancel
-    if (booking.user_id.toString() !== req.user.id && req.user.role !== 'admin') {
+    // Only booking owners with student/faculty roles or admins can cancel.
+    const isOwner = booking.user_id.toString() === req.user.id;
+    const canOwnerCancel = isOwner && ['student', 'faculty'].includes(req.user.role);
+    const isAdmin = req.user.role === 'admin';
+
+    if (!canOwnerCancel && !isAdmin) {
       return res.status(403).json({
         success: false,
         message: 'Not authorized to cancel this booking'
@@ -538,6 +696,9 @@ exports.searchAvailable = async (req, res, next) => {
 
     const resources = await Resource.find(query);
 
+    const now = new Date();
+    await BookingHold.deleteMany({ expires_at: { $lte: now } });
+
     // Check each resource for conflicts
     const availableResources = [];
     for (const resource of resources) {
@@ -546,7 +707,15 @@ exports.searchAvailable = async (req, res, next) => {
         start_time,
         end_time
       );
-      if (!hasConflict) {
+
+      const holdConflict = await BookingHold.findOne({
+        resource_id: resource._id,
+        user_id: { $ne: req.user.id },
+        expires_at: { $gt: now },
+        ...buildOverlapQuery(new Date(start_time), new Date(end_time))
+      });
+
+      if (!hasConflict && !holdConflict) {
         availableResources.push(resource);
       }
     }

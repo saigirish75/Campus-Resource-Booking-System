@@ -12,6 +12,7 @@ const connectDB = require('./src/config/database');
 const logger = require('./src/utils/logger');
 const errorHandler = require('./src/middleware/errorHandler');
 const routes = require('./src/routes');
+const seedDefaultResources = require('./src/utils/resourceSeeder');
 
 // Load environment variables
 dotenv.config();
@@ -34,7 +35,7 @@ app.get('/health', (req, res) => {
   res.status(200).json({
     status: 'OK',
     timestamp: new Date().toISOString(),
-    service: 'UniServe Backend',
+    service: 'CampusFlow Backend',
     version: process.env.API_VERSION || 'v1',
     database: 'MongoDB'
   });
@@ -59,6 +60,15 @@ const startServer = async () => {
     // Connect to MongoDB
     await connectDB();
     logger.info('Database connection established successfully');
+
+    try {
+      const seedResult = await seedDefaultResources();
+      if (seedResult.seeded) {
+        logger.info(`Seeded ${seedResult.count} default resources`);
+      }
+    } catch (seedError) {
+      logger.warn('Default resource seeding skipped:', seedError.message);
+    }
 
     // Start server
     app.listen(PORT, () => {

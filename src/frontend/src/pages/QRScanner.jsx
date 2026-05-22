@@ -136,18 +136,12 @@ function QRScanner() {
   }, []);
 
   const glassStyle = {
-    background: mode === 'dark' 
-      ? 'rgba(255, 255, 255, 0.05)'
-      : 'rgba(255, 255, 255, 0.7)',
-    backdropFilter: 'blur(10px)',
+    background: 'linear-gradient(140deg, rgba(8, 12, 20, 0.74) 0%, rgba(14, 22, 34, 0.62) 100%)',
+    backdropFilter: 'blur(18px)',
     borderRadius: '20px',
-    border: mode === 'dark'
-      ? '1px solid rgba(255, 255, 255, 0.1)'
-      : '1px solid rgba(255, 255, 255, 0.3)',
-    boxShadow: mode === 'dark'
-      ? '0 8px 32px 0 rgba(0, 0, 0, 0.37)'
-      : '0 8px 32px 0 rgba(31, 38, 135, 0.15)',
-        };
+    border: '1px solid transparent',
+    boxShadow: '0 14px 40px rgba(0,0,0,0.45)',
+  };
 
   return (
     <Box sx={{ p: { xs: 2, md: 3 } }}>
